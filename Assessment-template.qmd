@@ -1,0 +1,656 @@
+--- 
+title:  Assessment of  
+
+author: 
+  - name:  Arfur Mo 
+    affil-id: 1  
+
+    affiliation: 
+     -  id: 1 
+        name:  Organisation 
+        department:  Dept 
+        city:  UpWay 
+
+date: last-modified 
+date-format: '[Updated on] DD MMMM YYYY' 
+page-navigation: true 
+
+format: 
+  docx: 
+    crossref: 
+      chapters: true 
+    highlight-style: github 
+    papersize: A4 
+    code-overflow: 'wrap' 
+    reference-doc:  wordreferencestyle.docx 
+    toc: true 
+    number-sections: true 
+    toc-depth: 3 
+    number-depth: 3 
+    margin-left: 0.75in 
+    margin-right: 0.75in 
+    margin-top: 1in 
+    margin-bottom: 1in 
+  pdf: 
+    documentclass: scrreport 
+    keep-tex: true 
+    dpi: 600 
+    #pdf-engine: pdflatex 
+    toc: true 
+    toc-depth: 3 
+    toc-float: true 
+    number-sections: true 
+    number-depth: 3 
+    crossref: 
+      chapters: true 
+    highlight-style: github 
+    papersize: A4paper 
+    geometry: 
+      - left = 19mm 
+      - right = 19mm 
+      - top = 25mm 
+      - bottom = 25mm 
+  html: 
+    theme: 
+      - cosmo 
+    code-copy: true 
+--- 
+
+
+```{r} 
+#| label: setup-main 
+#| echo: false 
+#| warning: false 
+knitr::opts_chunk$set( 
+  echo = FALSE, 
+  message = FALSE, 
+  warning = FALSE) 
+options(knitr.kable.NA = '', 
+        knitr.table.format = 'pandoc') 
+
+options(tinytex.verbose = TRUE) # change to suit 
+
+suppressPackageStartupMessages({ 
+  library(codeutils)   # obviously use the packages that work for you
+  library(hplot) 
+  library(knitr) 
+#  library(qmdutils) 
+  library(r4ss)
+#  library(rforSS3)
+}) 
+# setup your own directory structure!!!
+# pathtopath is a function within codeutils
+ddir <- getDBdir()  
+wdir <- pathtopath(ddir,"/A_CodeR/SA-SS3/")
+source(pathtopath(wdir,"ss3_utilities.R")) 
+rundir <- pathtopath(wdir,"course/report/")
+
+destination <- "c:/Users/malcolmhaddon/DropBox/A_CodeR/SS3/figures/"
+analysis <- endpart(destination)
+plotdir <- destination # pathtopath(destination,"plots/")
+extradir <- destination #pathtopath(destination,"extra/")
+
+# get the SS3 assessment report to be summarized, it might be called replist
+# load(pathtopath(destination,paste0("plotreport_",analysis,".Rdata")))  
+
+``` 
+
+\newpage
+
+# Abstract
+
+This is the output from a Quarto document in which various plots are imported from the output of a stock synthesis model. But however you generate your assessment report the outline headings can remain and as long as whatever stock assessment you use generates plots with constants filenames the idea of automatically populating your document with the required figures stands. The figures are borrowed from various informal assessment scenarios merely as illustrations of the type of figure to import.
+
+
+
+\newpage
+
+# Introduction
+
+## Fishery Description
+
+
+<br>
+
+```{r} 
+#| label: fig-observed-landings
+#| echo: false 
+#| fig-cap: The reported landings of Species X by fleet.    
+#| fig-alt: The reported landings of Species X  by fleet.    
+#| out-width: 70% 
+filen <- pathtopath(plotdir,"/catch1_landings.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+## Known Life History and Biology
+
+### Biology
+
+Include  Natural Mortality, maturation, sex ratio, length-weight, growth, ageing (precision and bias)
+
+## Major Uncertainties
+
+Recreational Estimates and interpolations
+How accurate are catch and effort reports?
+Are sample sizes adequate through time?
+How representative are the data across the geographical extent of the fishery?
+
+\newpage
+# Data
+
+## Data Available
+
+### What data is Used
+
+<br>
+
+```{r} 
+#| label: fig-data-used-in-model 
+#| echo: false 
+#| fig-cap: Data availability by year and fleet (circle area relative to amount of data in each type of data).    
+#| fig-alt: Data availability by year and fleet (circle area relative to amount of data in each type of data).
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/data_plot2.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+* Why are any excluded,  how was it collected, spatial and temporal coverage and amount of data in each space-year partition? 
+* Is each data type considered representative of the stock across all years? 
+* Are data properties expected to change through time and why? 
+* Sensitivities might include or exclude data sets - are all data sets consistent with each other? 
+* data weighting methods or choices. 
+* Are time blocks required when describing the fishery dynamics?
+
+\newpage
+
+# Model Development and Structure
+
+## Previous Assessments
+
+How many previous assessments have been made (@tbl-previous_assessments). Does the current assessment introduce  structural difference from previous assessments, in the example annual harvest rates have been used as a form of approximate comparison. But use whatever makes sense.
+
+```{r } 
+#| label: lst-setupprev-assesses 
+#| echo: false 
+#| warning: false 
+assdat <- c("Jones et al. (1990)","Fishery review","No assessment",
+            "Jones et al. (1997)","Fishery review","No assessment",
+            "Jones et al. (2004)","A_fish","Regions 1 and 2) H ~ 0.45?",
+            "Jones et al. (2009)","A_fish","H ~ 0.69",
+            "Jones et al. (2012)","A_fish","H ~ 0.63",
+            "Jones et al. (2016)","A_fish","H ~ 0.58",
+            "Jones et al. (2020)","A_fish"," Review of fishery data?",
+            "Jones et al. (2022)","A_fish","H ~ 0.4",
+            "Someoneelse (2024)","New SS3","H ~ 0.16")
+prevass <- as.data.frame(matrix(assdat,nrow=9,ncol=3,byrow=TRUE))  
+colnames(prevass) <- c("Document","Comment","Harvest Rates")
+``` 
+
+<br>  
+
+```{r}  
+#| label: tbl-previous_assessments 
+#| echo: false 
+#| warning: false  
+#| tbl-cap: Previous assessment documents for A_fish Question marks denote values were difficult to establish. 
+#filename <- pathtopath(SGdir,"tables/previous_assessments.csv")
+#prevass <- read.csv(file=filename,header=TRUE)
+kable(prevass,colnames = TRUE,align="l")
+```  
+
+<br>
+
+## Model Development since Last Assessment 
+
+new structural changes, new data adopted, ...
+
+### Current Model Details 
+
+fleet structure, area structure (annual, seasons, time block structures?)
+
+## Estimated and Fixed Parameters
+
+See Appendix 1 for a table of estimated parameters with their values, final gradient during estimation, and other details.
+
+The fixed parameters relating to productivity include those relating to growth and maturity.
+
+Defense for choice of fixed parameter values (references or other evidence). How upo to date are these estimates, are they a potential source of uncertainty?
+
+\newpage
+
+# Results
+
+<br>
+
+## Index Data Fit
+
+Usually CPUE in Australia, but if you have a survey include it here. How does it compare with CPUE?
+
+<br>
+
+### All Fleet Summary
+
+<br>
+
+```{r} 
+#| label: fig-CPUE-for-All-fleets 
+#| echo: false 
+#| fig-cap: Model fit to the CPUE data for all fleets, with equivalent residual plots on the linear scale (uses rforSS3).    
+#| fig-alt: Model fit to the CPUE data for all fleets, with equivalent residual plots on the linear scale.
+#| out-width: 80% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filename <- paste0(analysis,"_CPUE_for_allfleets.png")
+filen <- pathtopath(extradir,filename)  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+### Fleet 1
+
+<br>
+
+```{r} 
+#| label: fig-CPUE-for-flt1-fleet 
+#| echo: false 
+#| fig-cap: Model fit to the CPUE data for fleet 1, with 95% CI around values based on Log-Normal errors.   
+#| fig-alt: Model fit to the CPUE data for fleet 1, with 95% CI around values based on Log-Normal errors.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/index2_cpuefit_flt1.png")  # assumes fleet is names flt1
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+```{r} 
+#| label: fig-resids-for-fleet-1 
+#| echo: false 
+#| fig-cap: Observed vs Model predicted CPUE data for fleet 1. The red dashed line is a smoother.
+#| fig-alt: Observed vs Model predicted CPUE data for fleet 1. The red dashed line is a smoother.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/index3_obs_vs_exp_flt1.png") # ideally pick a better name than flt1 
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+### Fleet 2
+
+repeat above but for index2 and index4
+
+<br>
+
+
+<br>
+
+### Length-Composition All Data
+
+<br>
+
+```{r} 
+#| label: fig-Lencomp-allyearsfleets 
+#| echo: false 
+#| fig-cap: Fit to Length-composition data as aggregated across years and fleets (only the flt1 fleet has data). 
+#| fig-alt: Fit to Length-composition data as aggregated across years and fleets (only the flt1 fleet has data). 
+#| out-width: 50% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_lenfit__aggregated_across_time.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+### Length-Composition Data Fleet 1
+
+<br>
+
+```{r} 
+#| label: fig-Lencomp-byyearsflt1 
+#| echo: false 
+#| fig-cap: Fit to Length-composition data for each year for the flt1 fleet. 
+#| fig-alt: Fit to Length-composition data for each year for the flt1 fleet. 
+#| out-width: 80% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_lenfit_flt2mkt0.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+```{r} 
+#| label: fig-meanlength-byyearsflt1 
+#| echo: false 
+#| fig-cap: Mean length each year for the flt1 fleet. Sample size multiplier now 1.002.
+#| fig-alt: Mean length each year for the flt1 fleet. Sample size multiplier now 1.002. 
+#| out-width: 50% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_lenfit_data_weighting_TA1-8_flt1.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+### Age-Composition All Data
+
+<br>
+
+```{r} 
+#| label: fig-Agecomp-allyearsfleets 
+#| echo: false 
+#| fig-cap: Fit to Age-composition data as aggregated across years and fleets (only the flt1 fleet has data). 
+#| fig-alt: Fit to Age-composition data as aggregated across years and fleets (only the flt1 fleet has data). 
+#| out-width: 50% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_agefit__aggregated_across_time.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+### Age-Composition Data flt1 Fleet
+
+<br>
+
+```{r} 
+#| label: fig-Agecomp-byyearsflt1 
+#| echo: false 
+#| fig-cap: Fit to Age-composition data for each year for the flt1 fleet. 
+#| fig-alt: Fit to Age-composition data for each year for the flt1 fleet. 
+#| out-width: 80% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_agefit_flt2mkt0.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+```{r} 
+#| label: fig-meanAge-byyearsflt1 
+#| echo: false 
+#| fig-cap: Mean Age each year for the flt1 fleet. Sample size multiplier now 1.002.
+#| fig-alt: Mean Age each year for the flt1 fleet. Sample size multiplier now 1.002. 
+#| out-width: 50% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/comp_agefit_data_weighting_TA1-8_flt1.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+## Population Trajectories
+
+Absolute and Relative for:
+<br>
+
+### Spawning Biomass
+
+<br>
+
+```{r} 
+#| label: fig-Spawning-Biomass-dynamics 
+#| echo: false 
+#| fig-cap: Estimated spawning biomass in absolute terms with forecast off the stock recruitment curve and 95% CI. The solid dot at top left = Unfished spawning biomass estimate.    
+#| fig-alt: Estimated spawning biomass in absolute terms with forecast off the stock recruitment curve and 95% CI. The solid dot at top left = Unfished spawning biomass estimate.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/ts7_Spawning_output_with_95_intervals.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+```{r} 
+#| label: fig-Spawning-Biomass-depletion 
+#| echo: false 
+#| fig-cap: Estimated spawning biomass depletion through time with 95% CI, relative to the scalefish harvest strategy reference points (in red).    
+#| fig-alt: Estimated spawning biomass depletion through time with 95% CI, relative to the scalefish harvest strategy reference points (in red).
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/ts9_Relative_spawning_output_intervals.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+The general dynamics are complicated (@fig-general-dynamics).
+
+
+```{r} 
+#| label: fig-general-dynamics 
+#| echo: false 
+#| fig-cap: New plot about dynamics.    
+#| fig-alt: New plot about dynamics. 
+#| out-width: 80% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(extradir,paste0(analysis,"_summary.png"))  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+Include reference points in spawning biomass depletion plot.
+
+### Recruitment and Recruitment Deviates
+
+<br>
+
+```{r} 
+#| label: fig-age0-recruits 
+#| echo: false 
+#| fig-cap: Estimated Age-0 recruits (1000's) with forecast.   
+#| fig-alt: Estimated Age-0 recruits (1000's) with forecast.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/ts11_Age-0_recruits_(1000s)_with_forecast_forecast.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+```{r} 
+#| label: fig-recdevs-forecast 
+#| echo: false 
+#| fig-cap: Estimated recruitment deviates with forecast.   
+#| fig-alt: Estimated recruitment deviates with forecast.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/recdevs1_points.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+```{r} 
+#| label: fig-recdevs-variancecheck 
+#| echo: false 
+#| fig-cap: Estimated recruitment deviates variance check.   
+#| fig-alt: Estimated recruitment deviates variance check..
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/recdevs3_varcheck.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+```{r} 
+#| label: fig-recdevs-biasadjustment 
+#| echo: false 
+#| fig-cap: Estimated current recruitment deviate bias-adjustment settings. Blue line shows least squares estimate of alternative bias adjustment relationship.   
+#| fig-alt: Estimated current recruitment deviate bias-adjustment settings. Blue line shows least squares estimate of alternative bias adjustment relationship.
+#| out-width: 70% 
+# #| fig.width: 5) 
+# #| fig.height: 3) 
+filen <- pathtopath(plotdir,"/recruit_fit_bias_adjust.png")  
+knitr::include_graphics(filen,dpi=270) 
+``` 
+
+<br>
+
+
+### Fishing Mortality 
+
+Overall and by Fleet.
+
+<br>
+
+## Diagnostics
+
+<br>
+
+### Convergence 
+
+Final Maximum gradients on each estimated parameter
+Could the Hessian be estimated
+
+### Sensitivity Analyses
+
+Natural Mortality  - other fixed parameters relating to productivity = growth & maturity
+
+### Likelihood Profiles
+
+M and R0 (R0 tends to have the largest final gradient = least well defined)
+Any other parameter of interest? Consider all the fixed parameters that have been used.
+
+<br>
+
+### Retrospective Analyses
+
+<br>
+
+### Remaining Issues
+
+<br>
+
+## Fishery Projections
+
+<br>
+
+### Projection Scenarios Considered
+
+Both figures and tables of projected catches under different scenarios
+
+
+\newpage
+
+# Discussion and Management Implications
+
+<br>
+
+## Harvest Strategy and Reference Points
+
+* Current Status 
+* Issues with current status 
+
+<br>
+
+## Major Uncertainties and Unresolved Issues
+
+* Implications for projections of Sources of Uncertainty 
+* Research and Changes to Data Needs
+
+## Future Work
+
+What could not be done this tme that can wait (or has to wait) until next time?
+
+
+\newpage
+
+# References and Bibliography
+
+The documents listed here-under include both those cited in the current document as well as a listing of publications relating to aspects of the species or its fishery.
+
+
+
+Francis, R.I.C.C. (2011) Data weighting in statistical fisheries stock assessment models _Canadian Journal of Fisheries and Aquatic Sciences_ __68__: 1124-1138.  
+
+Haddon M (2024). _codeutils: Contains a Series of Utility Functions for File Handling and Programming_. R package version 0.0.13. <https://haddonm.github.io/codeutils/>
+
+Haddon M (2024a). _hplot: Contains utility functions for when using base R graphics_. R package version 0.0.15, <https://haddonm.github.io/hplot/>.
+
+Haddon M (2024b). _rforcpue: Functions to Assist With The Analysis of CPUE Data_. R package version 0.0.1. <https://haddonm.github.io/rforcpue/>.
+
+Haddon M (2024c). _rforSS3: Functions to Facilitate Using Stock Synthesis 3_. R package version 0.0.1, <https://www.github.com/haddonm/rforSS3>.
+
+Methot, R.D. and I.G. Taylor (2011) Adjusting for bias due to variability of estimated recruitments in fishery assessment models  _Canadian Journal of Fisheries and Aquatic Science_ __68__: 1744-1760.
+
+Methot, R.D., Wetzell, C.R. (2013) Stock Synthesis: a biological and statistical framework for fish stock assessment and fishery management. *Fisheries Research* **142**:86–99.
+
+Punt, A.E., Day, J., Fay, G., Haddon, M., Klaer, N., Little. L.R., Privitera-Johnson, K., Smith, A.D.M., Smith, D.C., Sporcic, M., Thomson, R., Tuck, G.N., and S. Wayte (2018) Retrospective investigation of assessment uncertainty for fish stocks off southeast Australia. *Fisheries Research* **198**: 117-128.
+
+R Core Team (2023). _R: A Language and Environment for Statistical Computing_. R Foundation for Statistical Computing, Vienna, Austria. <https://www.R-project.org/>.
+
+Taylor, I.G., Doering, K.L., Johnson, K.F., Wetzel, C.R., and I.J. Stewart (2021) Beyond visualizing catch-at-age models: Lessons learned from the   r4ss package about software to support stock assessments. *Fisheries Research* **239**:105924 https://doi.org/10.1016/j.fishres.2021.105924
+
+\newpage
+
+# Appendix 1 - Estimated Parameters
+
+<br>
+
+```{r} 
+#| label: tbl-parameter-diagnostics 
+#| echo: false  
+#| warning: false  
+#| tbl-cap: Estimated parameters (not including recruitment deviates) with final gradient and values. 
+filename <- paste0(analysis,"_estimated-parameters_no_Devs.csv")
+pardat <- read.csv(file=pathtopath(extradir,filename),header=TRUE)
+suppressWarnings(kable(pardat,digits=c(0,4,0,4,2,2,4,4),
+                       align=c("r")))
+```
+
+<br>
+
+\newpage
+
+# Appendix 2 - Catch-by-Fleet
+
+<br>
+
+```{r} 
+#| label: tbl-catch-by-fleet 
+#| echo: false  
+#| warning: false  
+#| tbl-cap: Catches by fleet across years, with total catch and a loess smoother to illustrate catch trend.
+filename <- paste0(analysis,"_Catch-by-Fleet.csv")
+filen <- pathtopath(extradir,filename)
+catchdat <- read.csv(file=filen,header=TRUE)
+kable(catchdat[c(1:5,18:22),],digits=c(3,3,3,3,3,3))
+```
+
+
+
+
+
+
+
+
+
